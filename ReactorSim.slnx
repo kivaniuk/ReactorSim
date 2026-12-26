@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="ReactorSim/ReactorSim.vcxproj" Id="4cfd4703-9a70-44ad-946a-ceb75da415f8" />
+</Solution>
