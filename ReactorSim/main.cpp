@@ -9,14 +9,16 @@ std::string_view stateName(ReactorState state) {
     case ReactorState::Normal: return "NORMAL";
     case ReactorState::Warning: return "WARNING";
     case ReactorState::Scrammed: return "SCRAMMED";
+    case ReactorState::CoreDamage: return "CORE DAMAGE";
     }
     return "UNKNOWN";
 }
 
 void printStatus(const Reactor& reactor) {
     std::cout << std::fixed << std::setprecision(1);
-    std::cout << "\n========== REACTOR STATUS ==========\n";
-    std::cout << "  Reactor State  " << std::setw(10) << stateName(reactor.state()) << "\n";
+    std::cout << "\n==========REACTOR STATUS==========\n";
+    std::cout << "  Reactor State  " << std::setw(11) << stateName(reactor.state()) << "\n";
+    std::cout << "  Safety system  " << std::setw(10) << (reactor.safetyOn() ? "ON" : "OFF") << "\n";
     std::cout << "  Rods inserted  " << std::setw(10) << reactor.rods() << " %\n";
     std::cout << "  Power          " << std::setw(10) << reactor.power() << " %\n";
     std::cout << "  Temperature    " << std::setw(10) << reactor.temp() << " C\n";
@@ -32,9 +34,11 @@ void printMenu(std::string_view title) {
         << "2) WITHDRAW rods 5%\n"
         << "3) Wait 10 seconds\n"
         << "4) SCRAM\n"
-        << "5) Quit\n"
-        << "6) Pump switch ( ON | OFF )\n"
-        << "7) Explain how the reactor works\n"
+        << "5) Pump switch ( ON | OFF )\n"
+		<< "6) Reset reactor\n"
+        << "7) Safety systems switch ( ON | OFF)\n"
+        << "8) Explain how the reactor works\n"
+        << "9) Quit\n"
         << "====================================\n";
 }
 
@@ -100,18 +104,28 @@ int main() {
             break;
 
         case 5:
-            running = false;
-            break;
-
-        case 7:
-            printHelp();
+            reactor.setPump(!reactor.pumpOn());
             break;
 
         case 6:
-            reactor.setPump(!reactor.pumpOn());
+            reactor.reset();
             break;
+
+        case 7:
+			reactor.setSafety(!reactor.safetyOn());
+			break;
+
+        case 8:
+            printHelp();
+            break;
+
+        case 9:
+            running = false;
+            break;
+
+        
         default:
-            std::cout << "Please only use numbers from 1 to 7!!!\n";
+            std::cout << "Please only use numbers from 1 to 9!!!\n";
             break;
         }
     }

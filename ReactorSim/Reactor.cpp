@@ -36,7 +36,15 @@ double Reactor::electricMW() const {
 
 void Reactor::scram() {
 	rods_ = 100.0;
-	state_ = ReactorState::Scrammed;
+	if (state_ != ReactorState::CoreDamage)
+	{
+		state_ = ReactorState::Scrammed;
+	}
+	else
+	{
+		return;
+	}
+	
 }
 void Reactor::setPump(bool on) {
 	pumpOn_ = on;
@@ -51,20 +59,39 @@ ReactorState Reactor::state() const {
 }
 
 void Reactor::checkSafety() {
-	if (state_ != ReactorState::Scrammed) {
-		if (temp_ >= scramTemp_) {
+	if (state_ == ReactorState::CoreDamage) return;
+	if (temp_ >= damageTemp_)
+	{
+		state_ = ReactorState::CoreDamage;
+		return;
+	}
+	if (state_ != ReactorState::Scrammed) 
+	{
+		if (temp_ >= scramTemp_ && safetyOn() == true)
+		{
 			scram();
 		}
-		else if(temp_ >= warningTemp_)
+		else if (temp_ >= warningTemp_)
 		{
 			state_ = ReactorState::Warning;
 		}
 		else
 		{
-			Reactor::state_ = ReactorState::Normal;
+			state_ = ReactorState::Normal;
 		}
 	}
 	
 }
 
+void Reactor::reset() {
+	*this = Reactor();
+}
+
+void Reactor::setSafety(bool on) {
+	safetyOn_ = on;
+}
+
+bool Reactor::safetyOn() const {
+	return safetyOn_;
+}
 

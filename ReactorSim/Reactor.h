@@ -1,6 +1,6 @@
 #pragma once
 
-enum class ReactorState { Normal, Warning, Scrammed};
+enum class ReactorState { Normal, Warning, Scrammed, CoreDamage };
 
 class Reactor {
 public:
@@ -8,7 +8,10 @@ public:
 	void update(double dt);
 	void setPump(bool on);
 	void scram();
+	void reset();
+	void setSafety(bool on);
 	bool pumpOn() const;
+	bool safetyOn() const;
 	ReactorState state() const;
 	double thermalMW() const;
 	double electricMW() const;
@@ -24,8 +27,10 @@ private:
 	static constexpr double ratedThermalMW_ = 3000.0;
 	static constexpr double efficiency_ = 0.33;
 	bool pumpOn_ = true;
+	bool safetyOn_ = true;
 	ReactorState state_ = ReactorState::Normal;
 	static constexpr double warningTemp_ = 325.0;
 	static constexpr double scramTemp_ = 340.0;
+	static constexpr double damageTemp_ = 500.0;
 	void checkSafety();
 };
